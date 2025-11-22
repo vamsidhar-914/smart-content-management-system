@@ -1,0 +1,39 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-gray-900 text-gray-100;
+  }
+}
+
+@layer components {
+  .gradient-text {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-blue-500 to-purple-600;
+  }
+
+  .glass {
+    @apply bg-gray-900 bg-opacity-75 backdrop-blur-lg border border-gray-800 shadow-lg;
+  }
+
+  .hover-card {
+    @apply transition-all duration-300 ease-in-out;
+  }
+  
+  .hover-card:hover {
+    @apply shadow-lg -translate-y-1;
+  }
+  
+  .glow-effect:hover {
+    @apply shadow-lg shadow-blue-500/30;
+  }
+
+  .btn-primary {
+    @apply bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md transition-colors duration-200 shadow-md;
+  }
+
+  .btn-secondary {
+    @apply bg-gray-700 hover:bg-gray-800 text-white px-4 py-2 rounded-md transition-colors duration-200 shadow-md;
+  }
+}
