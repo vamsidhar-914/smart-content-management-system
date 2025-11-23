@@ -406,9 +406,9 @@ export default function LandingPage() {
 
       {/* CTA section */}
       <div className="relative py-16">
-        <div className="absolute inset-x-0 top-0 -z-10 transform-gpu overflow-hidden blur-3xl" aria-hidden="true">
+        {/* <div className="absolute inset-x-0 top-0 -z-10 transform-gpu overflow-hidden blur-3xl" aria-hidden="true">
           <div className="relative left-[calc(50%-11rem)] aspect-[1155/678] w-[36.125rem] -translate-x-1/2 rotate-[30deg] bg-gradient-to-tr from-blue-800 to-purple-800 opacity-20 sm:left-[calc(50%-30rem)] sm:w-[72.1875rem]"></div>
-        </div>
+        </div> */}
         
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
@@ -434,7 +434,7 @@ export default function LandingPage() {
       </div>
       
       {/* Footer */}
-      <footer className="mt-auto bg-gray-900 border-t border-gray-800">
+      <footer className="mt-auto pt-50 bg-gray-900 border-t border-gray-800">
         <div className="mx-auto max-w-7xl px-6 py-12 md:flex md:items-center md:justify-between lg:px-8">
           <div className="mt-8 md:order-1 md:mt-0">
             <p className="text-center text-sm leading-5 text-gray-400">

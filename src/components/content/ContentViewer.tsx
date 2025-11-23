@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { api } from "~/trpc/react";
 import Link from "next/link";
 import { format } from "date-fns";
@@ -12,11 +12,20 @@ interface ContentViewerProps {
 export function ContentViewer({ contentId }: ContentViewerProps) {
   const { data, isLoading, error } = api.content.getById.useQuery({ id: contentId });
   const [showAnalysis, setShowAnalysis] = useState(true);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [showSEO, setShowSEO] = useState(false);
   
-  // Mutation to delete content
+  // Mutations and queries
   const deleteMutation = api.content.deleteContent.useMutation();
   const publishMutation = api.content.publishContent.useMutation();
   const unpublishMutation = api.content.unpublishContent.useMutation();
+
+  // Load suggestions and SEO recommendations when tabs are opened
+  const { data: suggestionsData, refetch: refetchSuggestions } =
+    api.analysis.getSuggestions.useQuery({ contentId }, { enabled: showSuggestions });
+  
+  const { data: seoData, refetch: refetchSEO } =
+    api.analysis.getSEORecommendations.useQuery({ contentId }, { enabled: showSEO });
   
   const handleDelete = async () => {
     if (window.confirm("Are you sure you want to delete this content? This action cannot be undone.")) {
@@ -150,38 +159,125 @@ export function ContentViewer({ contentId }: ContentViewerProps) {
           </button>
         </div>
         
-        {/* AI Analysis */}
-        {data.analysis && (
-          <div className="mt-8">
-            <div className="flex justify-between items-center mb-3">
-              <h3 className="text-lg font-semibold text-blue-400">AI Analysis</h3>
-              <button
-                onClick={() => setShowAnalysis(!showAnalysis)}
-                className="text-sm text-blue-400 hover:text-blue-300 transition-colors"
-              >
-                {showAnalysis ? "Hide Analysis" : "Show Analysis"}
-              </button>
-            </div>
-            
-            {showAnalysis && (
-              <div className="glass p-6 rounded-xl border border-gray-800">
-                <h4 className="text-md font-semibold mb-2 text-gray-200">Summary</h4>
-                <p className="text-gray-300 mb-4">{data.analysis.summary}</p>
-                
-                {data.analysis.keyPoints && Array.isArray(data.analysis.keyPoints) && data.analysis.keyPoints.length > 0 && (
-                  <>
-                    <h4 className="text-md font-semibold mb-2 text-gray-200">Key Points</h4>
-                    <ul className="list-disc pl-5 space-y-1">
-                      {data.analysis.keyPoints.map((point, index) => (
-                        <li key={index} className="text-gray-300">{String(point)}</li>
-                      ))}
-                    </ul>
-                  </>
-                )}
-              </div>
-            )}
+        {/* AI Tools Tabs */}
+        <div className="mt-12 border-t border-gray-800 pt-6">
+          <h3 className="text-xl font-bold mb-4 gradient-text">AI Content Tools</h3>
+          
+          <div className="flex mb-6">
+            <button
+              onClick={() => { setShowAnalysis(true); setShowSuggestions(false); setShowSEO(false); }}
+              className={`px-4 py-2 border-b-2 transition-colors ${
+                showAnalysis ? 'border-blue-500 text-blue-400' : 'border-transparent text-gray-400 hover:text-gray-300'
+              }`}
+            >
+              Content Analysis
+            </button>
+            <button
+              onClick={() => { setShowAnalysis(false); setShowSuggestions(true); setShowSEO(false); }}
+              className={`px-4 py-2 border-b-2 transition-colors ${
+                showSuggestions ? 'border-green-500 text-green-400' : 'border-transparent text-gray-400 hover:text-gray-300'
+              }`}
+            >
+              Improvement Suggestions
+            </button>
+            <button
+              onClick={() => { setShowAnalysis(false); setShowSuggestions(false); setShowSEO(true); }}
+              className={`px-4 py-2 border-b-2 transition-colors ${
+                showSEO ? 'border-purple-500 text-purple-400' : 'border-transparent text-gray-400 hover:text-gray-300'
+              }`}
+            >
+              SEO Recommendations
+            </button>
           </div>
-        )}
+          
+          {/* AI Analysis */}
+          {showAnalysis && data.analysis && (
+            <div className="glass p-6 rounded-xl border border-gray-800 mb-6">
+              <div className="flex justify-between items-center mb-4">
+                <h4 className="text-lg font-semibold text-blue-400">Content Analysis</h4>
+              </div>
+              
+              <h5 className="text-md font-semibold mb-2 text-gray-200">Summary</h5>
+              <p className="text-gray-300 mb-4">{data.analysis.summary}</p>
+              
+              {data.analysis.keyPoints && Array.isArray(data.analysis.keyPoints) && data.analysis.keyPoints.length > 0 && (
+                <>
+                  <h5 className="text-md font-semibold mb-2 text-gray-200">Key Points</h5>
+                  <ul className="list-disc pl-5 space-y-1 mb-2">
+                    {data.analysis.keyPoints.map((point, index) => (
+                      <li key={index} className="text-gray-300">{String(point)}</li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </div>
+          )}
+          
+          {/* Content Improvement Suggestions */}
+          {showSuggestions && (
+            <div className="glass p-6 rounded-xl border border-gray-800 mb-6">
+              <div className="flex justify-between items-center mb-4">
+                <h4 className="text-lg font-semibold text-green-400">Content Improvement Suggestions</h4>
+                <button
+                  onClick={() => refetchSuggestions()}
+                  className="text-sm bg-gray-800 hover:bg-gray-700 text-gray-300 py-1 px-3 rounded transition-colors"
+                >
+                  Refresh
+                </button>
+              </div>
+              
+              {suggestionsData?.suggestions ? (
+                <ul className="list-disc pl-5 space-y-3">
+                  {suggestionsData.suggestions.map((suggestion: any, index: any) => (
+                    <li key={index} className="text-gray-300">{String(suggestion)}</li>
+                  ))}
+                </ul>
+              ) : (
+                <div className="text-gray-400 text-center py-4">Loading suggestions...</div>
+              )}
+            </div>
+          )}
+          
+          {/* SEO Recommendations */}
+          {showSEO && (
+            <div className="glass p-6 rounded-xl border border-gray-800">
+              <div className="flex justify-between items-center mb-4">
+                <h4 className="text-lg font-semibold text-purple-400">SEO Recommendations</h4>
+                <button
+                  onClick={() => refetchSEO()}
+                  className="text-sm bg-gray-800 hover:bg-gray-700 text-gray-300 py-1 px-3 rounded transition-colors"
+                >
+                  Refresh
+                </button>
+              </div>
+              
+              {seoData ? (
+                <>
+                  <div className="mb-4">
+                    <h5 className="text-md font-semibold mb-2 text-gray-200">Recommended Meta Description</h5>
+                    <p className="text-gray-300 p-3 border border-gray-700 rounded-md bg-gray-800/50">{seoData.metaDescription}</p>
+                  </div>
+                  
+                  <div>
+                    <h5 className="text-md font-semibold mb-2 text-gray-200">Recommended Keywords</h5>
+                    <div className="flex flex-wrap gap-2">
+                      {seoData.seoTags.map((tag: any, index: any) => (
+                        <span
+                          key={index}
+                          className="bg-purple-900/30 text-purple-300 border border-purple-800 text-xs font-medium px-2.5 py-1 rounded"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <div className="text-gray-400 text-center py-4">Loading SEO recommendations...</div>
+              )}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

@@ -14,6 +14,7 @@ export const env = createEnv({
     JWT_SECRET: z.string().default("default_secret_change_this_in_production"),
     ACCESS_TOKEN_EXPIRY: z.string().default("15m"),
     REFRESH_TOKEN_EXPIRY: z.string().default("7d"),
+    OPENAI_API_KEY: z.string().optional(),
   },
 
   /**
@@ -35,6 +36,7 @@ export const env = createEnv({
     JWT_SECRET: process.env.JWT_SECRET,
     ACCESS_TOKEN_EXPIRY: process.env.ACCESS_TOKEN_EXPIRY,
     REFRESH_TOKEN_EXPIRY: process.env.REFRESH_TOKEN_EXPIRY,
+    OPENAI_API_KEY: process.env.OPENAI_API_KEY,
     // NEXT_PUBLIC_CLIENTVAR: process.env.NEXT_PUBLIC_CLIENTVAR,
   },
   /**

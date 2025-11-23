@@ -34,6 +34,7 @@
     "jose": "^6.1.2",
     "jsonwebtoken": "^9.0.2",
     "next": "^15.2.3",
+    "openai": "^4.38.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-slick": "^0.31.0",
