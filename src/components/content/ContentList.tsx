@@ -14,7 +14,6 @@ export function ContentList({ initialStatus = "PUBLISHED" }: ContentListProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const PAGE_SIZE = 10;
 
-  // Use tRPC to fetch content list
   const { 
     data, 
     isLoading, 

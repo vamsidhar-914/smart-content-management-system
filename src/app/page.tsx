@@ -11,19 +11,17 @@ export default function LandingPage() {
   const [isVisible, setIsVisible] = useState(false);
   const [currentSlide, setCurrentSlide] = useState(0);
   
-  // Check if the user is logged in
-  const { data, isLoading } = api.auth.me.useQuery(undefined, {
-    retry: false,
-    refetchOnWindowFocus: false,
-    enabled: true,
-  });
+  // const { data, isLoading } = api.auth.me.useQuery(undefined, {
+  //   retry: false,
+  //   refetchOnWindowFocus: false,
+  //   enabled: true,
+  // });
   
-  // If user is logged in, redirect to dashboard
-  useEffect(() => {
-    if (!isLoading && data?.user) {
-      router.push("/dashboard");
-    }
-  }, [data, isLoading, router]);
+  // useEffect(() => {
+  //   if (!isLoading && data?.user) {
+  //     router.push("/dashboard");
+  //   }
+  // }, [data, isLoading, router]);
   
   // Animation effect
   useEffect(() => {
@@ -260,7 +258,7 @@ export default function LandingPage() {
         {/* Hero content */}
         <div className="relative mx-auto max-w-7xl px-6 lg:px-8">
           <div className="pt-20 pb-24 sm:pb-32">
-            <div className="mx-auto max-w-2xl lg:mx-0 lg:grid lg:max-w-none lg:grid-cols-2 lg:gap-x-16 lg:gap-y-6 xl:grid-cols-1 xl:grid-rows-1 xl:gap-x-8">
+            <div className="mx-auto mt-32 max-w-2xl lg:mx-0 lg:grid lg:max-w-none lg:grid-cols-2 lg:gap-x-16 lg:gap-y-6 xl:grid-cols-1 xl:grid-rows-1 xl:gap-x-8">
               <div className="mt-6 max-w-xl lg:mt-0 xl:col-end-1 xl:row-start-1">
                 <div
                   className={`transition-all duration-1000 delay-300 transform ${
@@ -435,14 +433,13 @@ export default function LandingPage() {
       
       {/* Footer */}
       <footer className="mt-auto pt-50 bg-gray-900 border-t border-gray-800">
-        <div className="mx-auto max-w-7xl px-6 py-12 md:flex md:items-center md:justify-between lg:px-8">
-          <div className="mt-8 md:order-1 md:mt-0">
-            <p className="text-center text-sm leading-5 text-gray-400">
-              &copy; {new Date().getFullYear()} Smart CMS. All rights reserved.
-            </p>
-          </div>
-        </div>
-      </footer>
+  <div className="mx-auto max-w-7xl px-6 py-12 lg:px-8">
+    <p className="text-center text-sm leading-5 text-gray-400">
+      &copy; {new Date().getFullYear()} Smart CMS. All rights reserved.
+    </p>
+  </div>
+</footer>
+
     </div>
   );
 }

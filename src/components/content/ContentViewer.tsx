@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { api } from "~/trpc/react";
 import Link from "next/link";
+import { useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
 
 interface ContentViewerProps {
@@ -10,28 +11,93 @@ interface ContentViewerProps {
 }
 
 export function ContentViewer({ contentId }: ContentViewerProps) {
+  const queryClient = useQueryClient();
+  const trpcUtils = api.useUtils();
   const { data, isLoading, error } = api.content.getById.useQuery({ id: contentId });
   const [showAnalysis, setShowAnalysis] = useState(true);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [showSEO, setShowSEO] = useState(false);
   
-  // Mutations and queries
-  const deleteMutation = api.content.deleteContent.useMutation();
-  const publishMutation = api.content.publishContent.useMutation();
-  const unpublishMutation = api.content.unpublishContent.useMutation();
+  const deleteMutation = api.content.deleteContent.useMutation({
+    onSuccess: () => {
+      // handle invalidating the apis with more approached logic
+    
+      // Invalidate all content queries
+      queryClient.invalidateQueries({ queryKey: ["content"] });
+      
+      // Specifically handle infinite queries
+      queryClient.invalidateQueries({
+        queryKey: ["content.getAll"],
+        refetchType: 'all',
+        exact: false
+      });
+      
+      queryClient.invalidateQueries({
+        queryKey: ["content.getByUser"],
+        refetchType: 'all',
+        exact: false
+      });
+      
+      // Also invalidate dashboard queries
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+    }
+  });
+  
+  const publishMutation = api.content.publishContent.useMutation({
+    onSuccess: () => {
+      // Invalidate this specific content
+      queryClient.invalidateQueries({ queryKey: ["content.getById", { id: contentId }] });
+      
+      queryClient.invalidateQueries({
+        queryKey: ["content.getAll"],
+        refetchType: 'all',
+        exact: false 
+      });
+      
+      queryClient.invalidateQueries({
+        queryKey: ["content.getByUser"],
+        refetchType: 'all',
+        exact: false
+      });
+    }
+  });
+  
+  const unpublishMutation = api.content.unpublishContent.useMutation({
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["content.getById", { id: contentId }] });
+      
+      queryClient.invalidateQueries({
+        queryKey: ["content.getAll"],
+        refetchType: 'all',
+        exact: false 
+      });
+      
+      queryClient.invalidateQueries({
+        queryKey: ["content.getByUser"],
+        refetchType: 'all',
+        exact: false
+      });
+    }
+  });
 
   // Load suggestions and SEO recommendations when tabs are opened
   const { data: suggestionsData, refetch: refetchSuggestions } =
-    api.analysis.getSuggestions.useQuery({ contentId }, { enabled: showSuggestions });
+    api.analysis.getSuggestions.useQuery({ contentId }, {
+      enabled: showSuggestions,
+      staleTime: 5 * 60 * 1000,
+    });
   
   const { data: seoData, refetch: refetchSEO } =
-    api.analysis.getSEORecommendations.useQuery({ contentId }, { enabled: showSEO });
+    api.analysis.getSEORecommendations.useQuery({ contentId }, {
+      enabled: showSEO,
+      staleTime: 5 * 60 * 1000,
+    });
   
   const handleDelete = async () => {
     if (window.confirm("Are you sure you want to delete this content? This action cannot be undone.")) {
       try {
         await deleteMutation.mutateAsync({ id: contentId });
-        window.location.href = "/dashboard"; // Redirect to dashboard after deletion
+        window.location.href = "/dashboard";
       } catch (err) {
         console.error("Error deleting content:", err);
       }
@@ -45,10 +111,19 @@ export function ContentViewer({ contentId }: ContentViewerProps) {
       } else {
         await publishMutation.mutateAsync({ id: contentId });
       }
-      // Refetch data to update the UI
-      // In a real implementation, you would invalidate the query cache
+      // Cache invalidation is handled in onSuccess callbacks
     } catch (err) {
       console.error("Error toggling publish status:", err);
+      
+      // In case of error, manually invalidate to ensure UI consistency
+      queryClient.invalidateQueries({ queryKey: ["content.getById", { id: contentId }] });
+      
+      // Also invalidate list queries to ensure consistency
+      queryClient.invalidateQueries({
+        queryKey: ["content.getAll"],
+        refetchType: 'all',
+        exact: false
+      });
     }
   };
 
@@ -219,7 +294,13 @@ export function ContentViewer({ contentId }: ContentViewerProps) {
               <div className="flex justify-between items-center mb-4">
                 <h4 className="text-lg font-semibold text-green-400">Content Improvement Suggestions</h4>
                 <button
-                  onClick={() => refetchSuggestions()}
+                  onClick={() => {
+                    // Force refetch with invalidation
+                    queryClient.invalidateQueries({
+                      queryKey: ["analysis.getSuggestions", { contentId }]
+                    });
+                    refetchSuggestions();
+                  }}
                   className="text-sm bg-gray-800 hover:bg-gray-700 text-gray-300 py-1 px-3 rounded transition-colors"
                 >
                   Refresh
@@ -244,7 +325,13 @@ export function ContentViewer({ contentId }: ContentViewerProps) {
               <div className="flex justify-between items-center mb-4">
                 <h4 className="text-lg font-semibold text-purple-400">SEO Recommendations</h4>
                 <button
-                  onClick={() => refetchSEO()}
+                  onClick={() => {
+                    // Force refetch with invalidation
+                    queryClient.invalidateQueries({
+                      queryKey: ["analysis.getSEORecommendations", { contentId }]
+                    });
+                    refetchSEO();
+                  }}
                   className="text-sm bg-gray-800 hover:bg-gray-700 text-gray-300 py-1 px-3 rounded transition-colors"
                 >
                   Refresh
